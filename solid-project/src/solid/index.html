@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Invoice Website</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2>Invoice</h2>
+
+Discount %:
+<input id="discount" type="number" value="50" />
+<br><br>
+
+<h3>Add Product</h3>
+Name:
+<input id="name" />
+Price:
+<input id="price" type="number" />
+<button onclick="addProduct()">Add</button>
+
+<ul id="productList"></ul>
+
+<button onclick="checkout()">Checkout</button>
+
+<pre id="result"></pre>
+
+<script>
+  let products = [
+    { name: "Book", price: 20 },
+    { name: "Pen", price: 6 },
+    { name: "Eraser", price: 5 }
+  ];
+
+  function render() {
+    const list = document.getElementById("productList");
+    list.innerHTML = "";
+    products.forEach((p, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `${p.name} : ${p.price}
+        <button onclick="removeProduct(${i})">X</button>`;
+      list.appendChild(li);
+    });
+  }
+
+  function addProduct() {
+    const name = document.getElementById("name").value;
+    const price = Number(document.getElementById("price").value);
+
+    if (!name || isNaN(price)) return;
+
+    products.push({ name, price });
+    render();
+  }
+
+  function removeProduct(i) {
+    products.splice(i, 1);
+    render();
+  }
+
+
+
+async function checkout() {
+  const payload = {
+    discountPercent: Number(document.getElementById("discount").value),
+    products
+  };
+
+  const res = await fetch("/api/invoice", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  document.getElementById("result").textContent = data.invoiceText;
+}
+
+
+
+  render();
+</script>
+
+</body>
+</html>
