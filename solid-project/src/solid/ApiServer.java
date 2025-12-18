@@ -13,7 +13,10 @@ import java.nio.charset.StandardCharsets;
 public class ApiServer {
 
     public static void main(String[] args) throws Exception {
-        int port = 8081;
+        int port = Integer.parseInt(
+    System.getenv().getOrDefault("PORT", "8081")
+);
+
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
         server.createContext("/", ex -> serveIndex(ex));
